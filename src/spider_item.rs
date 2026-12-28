@@ -1,17 +1,18 @@
-enum Priority {
-    HIGH,
-    NORMAL,
-    MEDIUM,
+#[derive(Debug)]
+pub enum Priority {
+    High,
+    Normal,
+    Low,
 }
 
-#[derive(debug)]
-struct SpiderItem {
+#[derive(Debug)]
+pub struct SpiderItem {
     priority: Priority,
     content: String,
 }
 
 impl SpiderItem {
-    fn new(priority: Priority, content: String) -> Self {
+    pub fn new(priority: Priority, content: String) -> Self {
         Self { priority, content }
     }
 }
