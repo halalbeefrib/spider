@@ -1,6 +1,7 @@
 use crate::spider_item::SpiderItem;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug)]
+#[derive(Serialize, Deserialize, Debug)]
 pub struct SpiderList {
     items: Vec<SpiderItem>,
 }
