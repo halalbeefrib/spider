@@ -3,7 +3,7 @@ mod spider;
 mod spider_item;
 mod spider_list;
 
-use args::Args;
+use args::{Args, Commands};
 use clap::Parser;
 use spider::Spider;
 use spider_item::Priority;
@@ -15,4 +15,10 @@ fn main() {
 
     let instance = Spider::init();
     let args = Args::parse();
+
+    match args.command {
+        Commands::Get => {
+            println!("hi");
+        }
+    }
 }
