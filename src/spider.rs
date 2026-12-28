@@ -12,39 +12,29 @@ pub struct Spider {
 
 impl Spider {
     pub fn init() -> Result<Self> {
-        let home = home::home_dir().context("Couldn't access home dir!")?;
-
-        let path = home
-            .join(".config")
-            .join("spider")
-            .join("spider.json")
-            .join("ljffffffffffwelkfjweflkjwflkwjf");
+        let home = home::home_dir()
+            .ok_or_else(|| anyhow!("Failed to find the users home directory! See spider --help"))?;
+        let path = home.join(".config").join("spider").join("spider.json");
 
         if path.exists() {
-            let data = fs::read_to_string(&path).context("Couldn't read spider.json!")?;
-
-            let instance: Spider =
-                serde_json::from_str(&data).context("Failed to serialize spider.json!")?;
+            let data = fs::read_to_string(&path)?;
+            let instance: Spider = serde_json::from_str(&data)?;
 
             return Ok(instance);
         }
 
-        let parent = path.parent().context("Invalid parent path!")?;
-
-        fs::create_dir_all(parent).context("Failed to create directory")?;
+        fs::create_dir_all(path.parent().unwrap())?;
 
         Ok(Self { lists: Vec::new() })
     }
 
-    pub fn save(&mut self) -> Result<()> {
-        let home = home::home_dir().context("Couldn't access home dir!")?;
-
+    pub fn save(&self) -> Result<()> {
+        let home = home::home_dir()
+            .ok_or_else(|| anyhow!("Failed to find the users home directory! See spider --help"))?;
         let path = home.join(".config").join("spider").join("spider.json");
 
-        let data =
-            serde_json::to_string_pretty(self).context("Failed to serialize spider instance!")?;
-
-        fs::write(path, data).context("Failed to write spider.json")?;
+        let data = serde_json::to_string_pretty(self)?;
+        fs::write(path, serde_json::to_string_pretty(self).unwrap())?;
 
         Ok(())
     }
