@@ -10,20 +10,7 @@ pub struct Spider {
 
 impl Spider {
     pub fn init() -> Result<Self> {
-        let item = SpiderItem::new(Priority::Normal, String::from("Eat shit"));
-
-        let item2 = SpiderItem::new(Priority::Normal, String::from("Suck cock"));
-
-        let mut list = SpiderList::new();
-
-        list.add(item);
-        list.add(item2);
-
-        let serialized = serde_json::to_string_pretty(&list)?;
-        println!("{serialized}");
-
-        println!("Initialized spider!");
-        Ok(Self { lists: vec![list] })
+        Ok(Self { lists: Vec::new() })
     }
 
     pub fn save() -> Result<()> {
