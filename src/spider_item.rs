@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+
 use std::fmt;
 
 #[derive(clap::ValueEnum, Clone, Default, Serialize, Deserialize, Debug)]

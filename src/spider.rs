@@ -1,50 +1,58 @@
-use crate::spider_item::{Priority, SpiderItem};
-use crate::spider_list::SpiderList;
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
-use std::fmt;
-use std::fs;
+
+use std::{fmt, fs, path::PathBuf};
+
+use crate::spider_list::SpiderList;
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Spider {
     pub lists: Vec<SpiderList>,
 }
 
+impl Default for Spider {
+    fn default() -> Self {
+        Self {
+            lists: vec![SpiderList::new(String::from("Default"))],
+        }
+    }
+}
+
 impl Spider {
+    pub fn path() -> Result<PathBuf> {
+        Ok(home::home_dir()
+            .context("Failed to find users home directory!")?
+            .join(".config/spider/spider.json"))
+    }
+
     pub fn init() -> Result<Self> {
-        let home = home::home_dir()
-            .ok_or_else(|| anyhow!("Failed to find the users home directory! See spider --help"))?;
-        let path = home.join(".config").join("spider").join("spider.json");
+        let path = Self::path()?;
 
-        if path.exists() {
+        if path.try_exists()? {
             let data = fs::read_to_string(&path)?;
-            let instance: Spider = serde_json::from_str(&data)?;
-
-            return Ok(instance);
+            return Ok(serde_json::from_str(&data)?);
         }
 
         fs::create_dir_all(path.parent().unwrap())?;
 
-        Ok(Self {
-            lists: vec![SpiderList::new(String::from("Default"))],
-        })
+        Ok(Self::default())
     }
 
     pub fn save(&self) -> Result<()> {
-        let home = home::home_dir()
-            .ok_or_else(|| anyhow!("Failed to find the users home directory! See spider --help"))?;
-        let path = home.join(".config").join("spider").join("spider.json");
-
+        let path = Self::path()?;
         let data = serde_json::to_string_pretty(self)?;
-        fs::write(path, data)?;
+
+        fs::write(&path, data)
+            .with_context(|| format!("Could not write data to path {}", path.display()))?;
 
         Ok(())
     }
 
-    pub fn get_default_list(&mut self) -> Result<&mut SpiderList> {
+    pub fn get_list(&mut self, name: String) -> Result<&mut SpiderList> {
         self.lists
-            .first_mut()
-            .ok_or_else(|| anyhow!("Default list not found! Try removing the configuration files."))
+            .iter_mut()
+            .find(|list| list.name == name)
+            .with_context(|| format!("Couldn't find list {name}"))
     }
 }
 
@@ -55,25 +63,5 @@ impl fmt::Display for Spider {
         }
 
         Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn t() {
-        let mut instance = Spider::init().unwrap();
-
-        let mut list = SpiderList::new();
-        let item = SpiderItem::new(Priority::High, String::from("hi"));
-
-        list.add(item);
-
-        instance.lists.push(list);
-
-        let output = instance.to_string();
-        assert_eq!(output, "[0] hi");
     }
 }

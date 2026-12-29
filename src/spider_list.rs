@@ -1,11 +1,13 @@
 use crate::spider_item::SpiderItem;
-use anyhow::{anyhow, Result};
+
+use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
+
 use std::fmt;
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct SpiderList {
-    name: String,
+    pub name: String,
     items: Vec<SpiderItem>,
 }
 
@@ -24,7 +26,7 @@ impl SpiderList {
     pub fn get_mut(&mut self, index: usize) -> Result<&mut SpiderItem> {
         self.items
             .get_mut(index)
-            .ok_or_else(|| anyhow!("Item not found at index {index}"))
+            .with_context(|| format!("Item not found at index {index}"))
     }
 }
 
