@@ -1,13 +1,13 @@
 use crate::spider_item::{Priority, SpiderItem};
 use crate::spider_list::SpiderList;
-use anyhow::{Context, Result};
+use anyhow::{anyhow, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::fs;
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Spider {
-    lists: Vec<SpiderList>,
+    pub lists: Vec<SpiderList>,
 }
 
 impl Spider {
@@ -25,7 +25,9 @@ impl Spider {
 
         fs::create_dir_all(path.parent().unwrap())?;
 
-        Ok(Self { lists: Vec::new() })
+        Ok(Self {
+            lists: vec![SpiderList::new(String::from("Default"))],
+        })
     }
 
     pub fn save(&self) -> Result<()> {
@@ -34,9 +36,15 @@ impl Spider {
         let path = home.join(".config").join("spider").join("spider.json");
 
         let data = serde_json::to_string_pretty(self)?;
-        fs::write(path, serde_json::to_string_pretty(self).unwrap())?;
+        fs::write(path, data)?;
 
         Ok(())
+    }
+
+    pub fn get_default_list(&mut self) -> Result<&mut SpiderList> {
+        self.lists
+            .first_mut()
+            .ok_or_else(|| anyhow!("Default list not found! Try removing the configuration files."))
     }
 }
 

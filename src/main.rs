@@ -10,15 +10,24 @@ use spider_item::Priority;
 use spider_item::SpiderItem;
 use spider_list::SpiderList;
 
-fn main() {
-    println!("TODO List:");
+fn main() -> anyhow::Result<()> {
+    let mut instance = Spider::init().expect("Failed to initialize Spider!");
 
-    let instance = Spider::init();
     let args = Args::parse();
 
     match args.command {
-        Commands::Get => {
-            println!("hi");
+        Commands::Get => println!("{instance}"),
+        Commands::New { content, priority } => {
+            instance
+                .get_default_list()?
+                .add(SpiderItem::new(priority, content));
+            instance.save()?;
+        }
+        Commands::Done { index } => {
+            instance.get_default_list()?.get_mut(index - 1)?.done();
+            instance.save()?;
         }
     }
+
+    Ok(())
 }
