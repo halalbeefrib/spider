@@ -27,9 +27,7 @@ impl Jot {
     }
 
     pub fn load() -> Result<Self> {
-        let path = Self::path();
-
-        match fs::read_to_string(&path) {
+        match fs::read_to_string(&Self::path()) {
             Ok(data) => Ok(serde_json::from_str(&data)?),
             Err(error) if error.kind() == ErrorKind::NotFound => Ok(Self::default()),
             Err(error) => Err(error.into()),
