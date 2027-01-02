@@ -7,6 +7,7 @@ use crate::jot_group::JotGroup;
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Jot {
+    // Vec of JotGroup rather than JotEntry to allow future impl of different named lists of todo items
     pub lists: Vec<JotGroup>,
 }
 
