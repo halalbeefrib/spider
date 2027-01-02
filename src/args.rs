@@ -1,4 +1,4 @@
-use crate::spider_item::Priority;
+use crate::jot_entry::Priority;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
@@ -21,5 +21,9 @@ pub enum Commands {
     },
     Done {
         index: usize,
+    },
+    Clear {
+        #[arg(short, long)]
+        all: bool,
     },
 }

@@ -1,37 +1,34 @@
 mod args;
-mod spider;
-mod spider_item;
-mod spider_list;
+mod jot;
+mod jot_entry;
+mod jot_group;
 
 use anyhow::{Context, Result};
 use args::{Args, Commands};
 
 use clap::Parser;
-use spider::Spider;
-use spider_item::SpiderItem;
+use jot::Jot;
+use jot_entry::JotEntry;
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    let mut spider = Spider::init().context("Failed to initialize Spider!")?;
+    let mut jot = Jot::load().context("Failed to initialize Spider!")?;
 
-    run(&mut spider, args.list, args.command)
+    run(&mut jot, args.list, args.command)
 }
 
-fn run(spider: &mut Spider, list: String, command: Commands) -> Result<()> {
+fn run(jot: &mut Jot, name: String, command: Commands) -> Result<()> {
+    let list = jot.get_list(name)?;
+
     match command {
         Commands::Get => {
-            println!("{spider}");
+            println!("{jot}");
             return Ok(());
         }
-        Commands::New { content, priority } => {
-            spider
-                .get_list(list)?
-                .add(SpiderItem::new(priority, content));
-        }
-        Commands::Done { index } => {
-            spider.get_list(list)?.get_mut(index - 1)?.done();
-        }
+        Commands::New { content, priority } => list.add(JotEntry::new(priority, content)),
+        Commands::Done { index } => list.get_mut(index - 1)?.done(),
+        Commands::Clear { all } => list.clear(all),
     }
 
-    spider.save()
+    jot.save()
 }

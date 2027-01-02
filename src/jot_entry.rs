@@ -11,13 +11,13 @@ pub enum Priority {
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct SpiderItem {
+pub struct JotEntry {
     priority: Priority,
     content: String,
     pub done: bool,
 }
 
-impl SpiderItem {
+impl JotEntry {
     pub fn new(priority: Priority, content: String) -> Self {
         Self {
             priority,
@@ -31,7 +31,7 @@ impl SpiderItem {
     }
 }
 
-impl fmt::Display for SpiderItem {
+impl fmt::Display for JotEntry {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         if self.done {
             write!(f, "\x1b[9m{}\x1b[0m", self.content)

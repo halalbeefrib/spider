@@ -1,11 +1,25 @@
 [package]
-name = "spider"
+name = "jot-todo"
 version = "0.1.0"
 edition = "2024"
+description = "Fast CLI TODO list manager"
+license = "MIT OR Apache-2.0"
+keywords = ["todo", "task"]
+categories = ["command-line-utilities"]
+repository = "https://github.com/halalbeefrib/jot"
+
+[[bin]]
+name = "jot"
+path = "src/main.rs"
+
+[profile.release]
+strip = true
+lto = true
+panic = "abort"
+codegen-units = 1
 
 [dependencies]
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
-home = "0.5.12"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
