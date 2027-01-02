@@ -8,13 +8,13 @@ use crate::jot_group::JotGroup;
 #[derive(Serialize, Deserialize, Debug)]
 pub struct Jot {
     // Vec of JotGroup rather than JotEntry to allow future impl of different named lists of todo items
-    pub lists: Vec<JotGroup>,
+    pub groups: Vec<JotGroup>,
 }
 
 impl Default for Jot {
     fn default() -> Self {
         Self {
-            lists: vec![JotGroup::new(String::from("Default"))],
+            groups: vec![JotGroup::new(String::from("Default"))],
         }
     }
 }
@@ -46,8 +46,8 @@ impl Jot {
             .with_context(|| format!("Could not write data to path {}", path.display()))
     }
 
-    pub fn get_list(&mut self, name: String) -> Result<&mut JotGroup> {
-        self.lists
+    pub fn get_group(&mut self, name: String) -> Result<&mut JotGroup> {
+        self.groups
             .iter_mut()
             .find(|list| list.name == name)
             .with_context(|| format!("Couldn't find list {name}"))

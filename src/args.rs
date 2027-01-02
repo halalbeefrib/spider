@@ -5,7 +5,7 @@ use clap::{Parser, Subcommand};
 #[command(author, version, about, long_about = None)]
 pub struct Args {
     #[arg(short, long, global = true, default_value = "Default")]
-    pub list: String,
+    pub group: String,
 
     #[command(subcommand)]
     pub command: Commands,
